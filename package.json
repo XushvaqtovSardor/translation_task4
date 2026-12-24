@@ -2,6 +2,7 @@
   "name": "move-arena",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "build": "npm run build:css",
     "build:css": "tailwindcss -i ./input.css -o ./output.css --minify"
