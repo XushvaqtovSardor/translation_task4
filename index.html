@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Move Arena</title>
+<link rel="stylesheet" href="output.css">
+</head>
+<body class="min-h-screen bg-indigo-950 text-white">
+  <main class="mx-auto max-w-2xl px-4 py-6">
+
+    <header class="mb-6 flex items-center justify-between">
+      <h1 class="text-2xl font-extrabold tracking-wide">Move Arena</h1>
+      <button id="openSettings"
+        class="rounded-lg border border-white/40 px-4 py-2 hover:bg-white/10">
+        Settings
+      </button>
+    </header>
+
+    <section class="mb-3 flex items-center gap-4">
+      <div class="min-w-0 flex-1 rounded-2xl border-4 border-cyan-400 bg-indigo-900 p-6 text-center">
+        <span class="block text-sm text-indigo-200">You</span>
+        <strong id="you" class="block break-words text-3xl">?</strong>
+      </div>
+      <b class="text-2xl text-pink-500">VS</b>
+      <div class="min-w-0 flex-1 rounded-2xl border-4 border-cyan-400 bg-indigo-900 p-6 text-center">
+        <span class="block text-sm text-indigo-200">Computer</span>
+        <strong id="cpu" class="block break-words text-3xl">?</strong>
+      </div>
+    </section>
+
+    <p id="result" aria-live="polite"
+      class="mb-4 text-center text-2xl font-bold text-yellow-300">
+      Choose your move
+    </p>
+
+    <div id="moves" class="flex flex-wrap justify-center gap-3">
+      <button class="rounded-xl bg-pink-500 px-6 py-4 text-lg font-extrabold text-indigo-950 shadow-[0_6px_0_#9d2453] active:translate-y-1 active:shadow-[0_2px_0_#9d2453]">Rock</button>
+      <button class="rounded-xl bg-pink-500 px-6 py-4 text-lg font-extrabold text-indigo-950 shadow-[0_6px_0_#9d2453] active:translate-y-1 active:shadow-[0_2px_0_#9d2453]">Paper</button>
+      <button class="rounded-xl bg-pink-500 px-6 py-4 text-lg font-extrabold text-indigo-950 shadow-[0_6px_0_#9d2453] active:translate-y-1 active:shadow-[0_2px_0_#9d2453]">Scissors</button>
+    </div>
+
+    <div class="my-4 text-center">
+      <button id="next" hidden
+        class="rounded-lg bg-yellow-400 px-5 py-2 font-bold text-indigo-950 hover:bg-yellow-300">
+        Next round
+      </button>
+    </div>
+
+    <section class="break-all rounded-lg bg-black/40 p-3 text-sm">
+      <div>HMAC (shown before you choose): <code id="hmac"></code></div>
+      <div id="reveal" hidden class="mt-2">
+        Key: <code id="key"></code><br>
+        Computer move: <code id="msg"></code>
+      </div>
+      <p class="mt-2 text-xs text-indigo-200">
+        Verify: HMAC-SHA256 of the computer move, using the key as plain text.
+      </p>
+    </section>
+
+    <section class="mt-6">
+      <h2 class="mb-2 text-lg font-bold">Help bot</h2>
+      <div id="log" aria-live="polite"
+        class="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-black/40 p-3 text-sm">Ask me: "What beats Rock?"</div>
+      <div class="mt-2 flex gap-2">
+        <input id="q" maxlength="300" placeholder="Your question"
+          class="min-w-0 flex-1 rounded-lg border border-white/30 bg-indigo-900 px-3 py-2 placeholder:text-indigo-300 focus:outline-none focus:ring-2 focus:ring-cyan-400">
+        <button id="ask"
+          class="rounded-lg bg-cyan-400 px-4 py-2 font-bold text-indigo-950 hover:bg-cyan-300 disabled:opacity-50">
+          Ask
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <dialog id="settings"
+    class="m-auto w-[min(420px,92vw)] rounded-2xl border-4 border-cyan-400 bg-indigo-900 p-5 text-white backdrop:bg-black/60">
+    <h2 class="mb-1 text-lg font-bold">Moves</h2>
+    <p class="mb-3 text-sm text-indigo-200">
+      Drag to reorder. Each move beats the half of the list above it, wrapping around.
+    </p>
+    <ul id="list" class="mb-2 space-y-2"></ul>
+    <p id="error" class="mb-2 min-h-5 text-sm text-yellow-300"></p>
+    <div class="flex gap-2">
+      <button id="add"
+        class="mr-auto rounded-lg border border-white/40 px-4 py-2 hover:bg-white/10">
+        Add move
+      </button>
+      <button id="cancel" class="rounded-lg bg-slate-600 px-4 py-2 hover:bg-slate-500">
+        Cancel
+      </button>
+      <button id="save"
+        class="rounded-lg bg-yellow-400 px-4 py-2 font-bold text-indigo-950 hover:bg-yellow-300 disabled:opacity-50">
+        Save
+      </button>
+    </div>
+  </dialog>
+
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
