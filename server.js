@@ -1,30 +1,3 @@
-const http = require('node:http');
-const fs = require('node:fs');
-const path = require('node:path');
-
-const rootDir = __dirname;
-const port = Number(process.env.PORT || 3000);
-
-function loadEnv(filePath) {
-  if (!fs.existsSync(filePath)) return;
-  for (const line of fs.readFileSync(filePath, 'utf8').split(/\r?\n/)) {
-    const match = line.match(/^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/);
-    if (match && process.env[match[1]] === undefined) {
-      process.env[match[1]] = match[2].replace(/^['"]|['"]$/g, '');
-    }
-  }
-}
-
-loadEnv(path.join(rootDir, '.env'));
-
-const fileTypes = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml',
-};
-
 function sendJson(res, status, body) {
   res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' });
   res.end(JSON.stringify(body));
@@ -103,49 +76,6 @@ async function askBot(req, res) {
       error: error instanceof SyntaxError ? 'Invalid JSON request.' : 'Could not process the request.',
     });
   }
-}
-
-function startServer() {
-  return http.createServer(async (req, res) => {
-    const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-
-    if (url.pathname === '/api/chat') {
-      if (req.method !== 'POST') {
-        res.setHeader('allow', 'POST');
-        sendJson(res, 405, { error: 'Method not allowed.' });
-        return;
-      }
-      await askBot(req, res);
-      return;
-    }
-
-    if (req.method !== 'GET' && req.method !== 'HEAD') {
-      sendJson(res, 405, { error: 'Method not allowed.' });
-      return;
-    }
-
-    const requestedPath = url.pathname === '/' ? '/index.html' : url.pathname;
-    const filePath = path.resolve(rootDir, '.' + requestedPath);
-    if (filePath !== rootDir && !filePath.startsWith(rootDir + path.sep)) {
-      sendJson(res, 403, { error: 'Forbidden.' });
-      return;
-    }
-
-    fs.readFile(filePath, (error, content) => {
-      if (error) {
-        sendJson(res, error.code === 'ENOENT' ? 404 : 500, { error: 'Not found.' });
-        return;
-      }
-      res.writeHead(200, { 'content-type': fileTypes[path.extname(filePath)] || 'application/octet-stream' });
-      res.end(req.method === 'HEAD' ? undefined : content);
-    });
-  });
-}
-
-if (require.main === module) {
-  startServer().listen(port, '127.0.0.1', () => {
-    console.log(`Move Arena running at http://127.0.0.1:${port}`);
-  });
 }
 
 module.exports = { askBot };
